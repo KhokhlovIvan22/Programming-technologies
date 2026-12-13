@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>АИС «Изготовление и заказ мебели»</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+
+        <!-- Логотип и название системы -->
+        <div class="logo-block">
+            <div>
+                <h1>АИС «Изготовление и заказ мебели»</h1>
+            </div>
+        </div>
+
+        <!-- Меню навигации -->
+        <nav class="app-nav">
+            <a href="#section-auth" class="nav-btn auth-btn" id="nav-auth-btn">Вход</a>
+
+            <!-- Заказы -->
+            <div class="dropdown-menu">
+                <span class="nav-btn dropdown-title">Заказы ▾</span>
+                <div class="dropdown-content">
+                    <a href="#section-order-form">Разместить заказ</a>
+                    <a href="#section-status">Проверить состояние заказа</a>
+                    <a href="#section-orders-list">Список заказов</a>
+                </div>
+            </div>
+
+            <!-- Дизайн-проект -->
+            <div class="dropdown-menu">
+                <span class="nav-btn dropdown-title">Дизайн-проект ▾</span>
+                <div class="dropdown-content">
+                    <a href="#section-measurements">Замеры</a>
+                    <a href="#section-layout">Загрузка макета</a>
+                    <a href="#section-design">Расчёт и договор</a>
+                    <a href="#section-cancellation">Отмена заказа</a>
+                </div>
+            </div>
+
+            <!-- Оплата -->
+            <a href="#section-payment" class="nav-btn">Оплата</a>
+
+            <!-- Учёт материалов -->
+            <a href="#section-materials" class="nav-btn">Учёт материалов</a>
+
+            <!-- Накладные расходы -->
+            <a href="#section-overhead" class="nav-btn">Накладные расходы</a>
+
+            <!-- Выработка мастеров -->
+            <a href="#section-workoutput" class="nav-btn">Выработка мастеров</a>
+
+            <!-- Аналитика -->
+            <a href="#section-reports" class="nav-btn">Аналитика</a>
+        </nav>
+
+        <!-- Информационный блок пользователя -->
+        <div class="user-profile" id="user-profile">
+            <span class="user-role">Пользователь: <strong id="current-user-name">не авторизован</strong></span>
+            <span class="delivery-date-info">Роль: <strong id="current-user-role">гость</strong></span>
+        </div>
+
+    </header>
+
+    <!-- Main -->
+    <main class="app-main">
+
+        <!-- Поисковая панель и фильтры -->
+        <section class="toolbar-section">
+            <form id="filter-form" class="search-box">
+                <label for="global-search">Поиск по АИС:</label>
+                <input type="text" id="global-search" placeholder="ID, описание или автор">
+                <select id="filter-status" aria-label="Фильтр по статусу">
+                    <option value="">Все статусы</option>
+                </select>
+                <select id="filter-author" aria-label="Фильтр по автору">
+                    <option value="">Все авторы</option>
+                </select>
+            </form>
+        </section>
+
+        <!-- Блок системных ошибок и уведомлений -->
+        <section class="error-notification-box" id="notification-box" style="display: none;">
+            <div class="error-alert-title" id="notification-title">Системное уведомление</div>
+            <p class="error-alert-text" id="notification-text"></p>
+        </section>
+
+        <!-- Список объектов (JS) -->
+        <section id="section-orders-list" class="card-widget" style="margin-bottom: 1.5rem;">
+            <div class="widget-header">
+                <h2>Заказы и объекты системы</h2>
+                <span class="badge" id="orders-count-badge">0 записей</span>
+            </div>
+            <div id="orders-list"></div>
+            <div class="form-actions" style="margin-top: 1rem;">
+                <button type="button" class="btn secondary-btn" id="btn-load-more" style="display: none;">Показать ещё</button>
+            </div>
+        </section>
+
+        <!-- Сетка карточек с функционалом предметной области -->
+        <div class="dashboard-grid">
+
+            <!-- Форма авторизации -->
+            <section id="section-auth" class="card-widget auth-widget">
+                <div class="widget-header">
+                    <h2>Форма авторизации</h2>
+                    <span class="badge auth-badge">Авторизация</span>
+                </div>
+                <form class="widget-form" id="auth-form">
+                    <div class="form-group">
+                        <label for="login">Логин:</label>
+                        <input type="text" id="login" placeholder="Логин">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Пароль:</label>
+                        <input type="password" id="password" placeholder="Пароль">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn primary-btn" id="btn-login">Войти в систему</button>
+                        <button type="button" class="btn secondary-btn" id="btn-logout" style="display: none;">Выйти</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Форма заказа -->
+            <section id="section-order-form" class="card-widget">
+                <div class="widget-header">
+                    <h2 id="order-form-heading">Разместить заказ</h2>
+                    <span class="badge">Клиент</span>
+                </div>
+                <form class="widget-form" id="order-form">
+                    <input type="hidden" id="edit-order-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="new-order-id">Номер заказа (ID):</label>
+                            <input type="text" id="new-order-id">
+                        </div>
+                        <div class="form-group">
+                            <label for="order-author-input">Автор / заказчик:</label>
+                            <input type="text" id="order-author-input" placeholder="Имя фамилия">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="furniture-type">Вид мебели в списке:</label>
+                        <select id="furniture-type">
+                            <option value="Шкаф-купе стандартный">Шкаф-купе стандартный</option>
+                            <option value="Кухонный гарнитур">Кухонный гарнитур</option>
+                            <option value="Стол письменный">Стол письменный</option>
+                            <option value="Нестандартная мебель">Нестандартная мебель</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="dimensions">Размеры изделия:</label>
+                        <input type="text" id="dimensions" placeholder="2400x600x2200 мм">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="wood-type">Вид дерева / материалов:</label>
+                            <input type="text" id="wood-type" placeholder="Массив дуба, ЛДСП">
+                        </div>
+                        <div class="form-group">
+                            <label for="hardware-type">Вид фурнитуры:</label>
+                            <input type="text" id="hardware-type" placeholder="Blum, Hettich">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="order-status-input">Статус заказа:</label>
+                            <select id="order-status-input">
+                                <option value="В очереди">В очереди</option>
+                                <option value="Согласован">Согласован</option>
+                                <option value="Отменён">Отменён</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="order-cost-input">Стоимость (BYN):</label>
+                            <input type="number" id="order-cost-input" placeholder="0.00" step="0.01" min="0" value="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Адрес доставки:</label>
+                        <input type="text" id="address" placeholder="г. Минск, ул. ...">
+                    </div>
+                    <div class="form-group">
+                        <label for="custom-desc">Описание заказа:</label>
+                        <textarea id="custom-desc" rows="2" placeholder="Описание изделия (до 200 символов)" maxlength="199"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="photo">Ссылка на фото или файл эскиза:</label>
+                        <input type="text" id="photo" placeholder="https://... или имя файла">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn primary-btn" id="btn-create-order">Оформить заказ</button>
+                        <button type="button" class="btn secondary-btn" id="btn-cancel-edit" style="display: none;">Отмена</button>
+                    </div>
+                    <span class="wireframe-note">После оформления система отправит Вам письмо с деталями заказа и реквизитами.</span>
+                </form>
+            </section>
+
+            <!-- Проверить состояние заказа -->
+            <section id="section-status" class="card-widget">
+                <div class="widget-header">
+                    <h2>Проверить состояние заказа</h2>
+                    <span class="badge">Клиент</span>
+                </div>
+                <form class="widget-form" id="status-check-form">
+                    <div class="form-group">
+                        <label for="order-id">Номер заказа (ID):</label>
+                        <div class="input-with-btn">
+                            <input type="text" id="order-id">
+                            <button type="submit" class="btn secondary-btn" id="btn-check-status">Запросить</button>
+                        </div>
+                    </div>
+                    <div class="status-card" id="status-result">
+                        <p><strong>Текущий статус:</strong> —</p>
+                        <p><strong>Предварительная стоимость:</strong> —</p>
+                        <p><strong>Размер предоплаты (30%):</strong> —</p>
+                        <p><strong>Стоимость установки:</strong> —</p>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Загрузка замеров помещения -->
+            <section id="section-measurements" class="card-widget">
+                <div class="widget-header">
+                    <h2>Ввод результатов замеров</h2>
+                    <span class="badge">Дизайнер</span>
+                </div>
+                <form class="widget-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="measurements-input">Результаты замеров на объекте:</label>
+                        <textarea id="measurements-input" rows="3"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn primary-btn">Сохранить замеры в системе</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Загрузка графического макета -->
+            <section id="section-layout" class="card-widget">
+                <div class="widget-header">
+                    <h2>Загрузка графического макета</h2>
+                    <span class="badge">Дизайнер</span>
+                </div>
+                <form class="widget-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="layout-file">Файл проекта / чертеж мебели:</label>
+                        <div class="input-with-btn">
+                            <input type="file" id="layout-file" hidden onchange="document.getElementById('layout-file-name').textContent = this.files[0] ? this.files[0].name : 'Файл не выбран'">
+                            <button type="button" class="btn secondary-btn" onclick="document.getElementById('layout-file').click()">Выберите файл</button>
+                            <span id="layout-file-name" style="align-self: center; font-size: 0.85rem; color: #64748b;">Файл не выбран</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="layout-comment">Комментарий к макету:</label>
+                        <input type="text" id="layout-comment" placeholder="Материалы фасада, схемы сборки">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn primary-btn">Загрузить макет</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Согласование и расчет сметы -->
+            <section id="section-design" class="card-widget">
+                <div class="widget-header">
+                    <h2>Согласовать дизайн-проект</h2>
+                    <span class="badge">Дизайнер</span>
+                </div>
+                <form class="widget-form" onsubmit="return false;">
+                    <div class="form-actions">
+                        <button type="button" class="btn secondary-btn">Рассчитать стоимость и предоплату</button>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="calculated-cost">Расчётная смета и предоплата:</label>
+                            <input type="text" id="calculated-cost" placeholder="—" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="delivery-date">Плановая дата поставки:</label>
+                            <input type="date" id="delivery-date">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn primary-btn">Подписать договор с заказчиком</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Фиксация отмены заказа -->
+            <section id="section-cancellation" class="card-widget error-widget">
+                <div class="widget-header">
+                    <h2>Фиксация отмены заказа</h2>
+                    <span class="badge danger-badge">Дизайнер</span>
+                </div>
+                <form class="widget-form" onsubmit="return false;">
+                    <p class="error-desc">Фиксация отказа клиента от подписания договора или несогласия со стоимостью:</p>
+                    <div class="form-group">
+                        <label for="cancel-reason">Причина отмены заказа:</label>
+                        <input type="text" id="cancel-reason" placeholder="Причина отказа">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn danger-btn">Перевести заказ в статус «Отменён»</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Регистрация оплаты -->
+            <section id="section-payment" class="card-widget">
+                <div class="widget-header">
+                    <h2>Регистрация оплаты</h2>
+                    <span class="badge">Офисный работник / Мастер по доставке и установке</span>
+                </div>
+                <form class="widget-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="pay-method">Способ оплаты:</label>
+                        <select id="pay-method">
+                            <option>Наличными мастеру по доставке</option>
+                            <option>Через переносную кассу</option>
+                            <option>Банковским переводом на счёт организации</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="pay-amount">Вносимая сумма:</label>
+                        <input type="text" id="pay-amount" placeholder="0.00 BYN">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn primary-btn">Зарегистрировать оплату</button>
+                        <button type="button" class="btn secondary-btn">Печать счёт-фактуры / чека</button>
+                    </div>
+                    <span class="wireframe-note">При оплате наличными мастер сдаёт деньги в кассу по возвращении, заказ отмечается оплаченным.</span>
+                </form>
+            </section>
+
+            <!-- Учёт материалов -->
+            <section id="section-materials" class="card-widget">
+                <div class="widget-header">
+                    <h2>Учёт закупленных материалов</h2>
+                    <span class="badge">Кладовщик / Товаровед</span>
+                </div>
+                <form class="widget-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="mat-name">Наименование закупленного материала:</label>
+                        <input type="text" id="mat-name" placeholder="ЛДСП Egger, фанера">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="mat-qty">Количество:</label>
+                            <input type="text" id="mat-qty" placeholder="50 кв.м / 200 шт">
+                        </div>
+                        <div class="form-group">
+                            <label for="mat-cost">Стоимость / Категория:</label>
+                            <input type="text" id="mat-cost" placeholder="0.00 BYN">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn primary-btn">Зарегистрировать поступление материалов</button>
+                    </div>
+                    <span class="wireframe-note">Фиксируется покупка и поступление материалов на склад.</span>
+                </form>
+            </section>
+
+            <!-- Учёт накладных расходов -->
+            <section id="section-overhead" class="card-widget">
+                <div class="widget-header">
+                    <h2>Учёт накладных расходов</h2>
+                    <span class="badge">Бухгалтер</span>
+                </div>
+                <form class="widget-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="expense-category">Категория расходов:</label>
+                        <select id="expense-category">
+                            <option>Расход электричества</option>
+                            <option>Коммунальные платежи</option>
+                            <option>Аренда помещения для цеха</option>
+                            <option>Затраты на транспортные перевозки</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="expense-amount">Сумма расходов:</label>
+                        <input type="text" id="expense-amount" placeholder="0.00 BYN">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn primary-btn">Зафиксировать расход</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Учёт выработки и расписания -->
+            <section id="section-workoutput" class="card-widget">
+                <div class="widget-header">
+                    <h2>Учёт выработки и расписания</h2>
+                    <span class="badge">Менеджер</span>
+                </div>
+                <form class="widget-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="furniture-units">Количество изготовленной мебели за день:</label>
+                        <input type="number" id="furniture-units" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="master-hours">Отработанные часы мастеров / расписание:</label>
+                        <input type="text" id="master-hours" placeholder="8 ч">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn primary-btn">Сохранить данные о выработке</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Аналитические отчёты -->
+            <section id="section-reports" class="card-widget">
+                <div class="widget-header">
+                    <h2>Аналитическая обработка данных</h2>
+                    <span class="badge">Руководитель</span>
+                </div>
+                <form class="widget-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="report-type">Выберите вид аналитического отчёта:</label>
+                        <select id="report-type">
+                            <option>Суммарное количество изготовленной мебели по категориям за период</option>
+                            <option>График работы работников за период</option>
+                            <option>Суммарное количество купленных материалов по категориям за период</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="report-start">Дата начала периода:</label>
+                            <input type="date" id="report-start">
+                        </div>
+                        <div class="form-group">
+                            <label for="report-end">Дата окончания периода:</label>
+                            <input type="date" id="report-end">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn primary-btn">Запросить аналитический отчёт</button>
+                    </div>
+                    <div class="report-preview-box">
+                        <p class="preview-title">Результат обработки данных:</p>
+                        <p class="preview-content" id="report-output">Отчёт ещё не сформирован.</p>
+                    </div>
+                </form>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-info">
+            <p>&copy; 2026 АИС «Изготовление и заказ мебели»</p>
+        </div>
+    </footer>
+
+    <script src="script7.js"></script>
+</body>
+</html>
